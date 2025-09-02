@@ -1,0 +1,100 @@
+-- ⚡ Brutal Teleport Multi-Point CFrame Loop by Ganesha Exploit ⚡
+-- ✅ CFrame Brutal (instan, tanpa auto mantul)
+-- ✅ Delay 0.2s antar checkpoint
+-- ✅ Auto reset 1s setelah checkpoint terakhir
+-- ✅ Setelah reset, auto jalan lagi dengan aman (loop terus)
+-- ✅ Notifikasi asli Roblox: Auto Summit by Ganesha Exploit
+-- ✅ Tidak ada UI & Hotkey, berjalan hanya jika toggle on
+
+--=== Services ===--
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+local player = Players.LocalPlayer
+
+--=== Checkpoints (CFrame) ===--
+local points = {
+    CFrame.new(23.00, 224.80, -40.00),
+    CFrame.new(-735.86, 237.47, 143.95),
+    CFrame.new(-773.49, 244.65, 824.49),
+    CFrame.new(-144.52, 220.71, 697.18),
+    CFrame.new(572.24, 429.40, 508.13),
+    CFrame.new(1261.47, 549.27, 24.04),
+    CFrame.new(1235.19, 530.22, 437.00),
+    CFrame.new(1469.70, 633.55, 487.35),
+    CFrame.new(1889.27, 1265.61, 1041.03)
+}
+
+--=== Vars ===--
+local teleportEnabled = false -- toggle off default
+local delayTime = 0.2
+local autoResetDelay = 1
+local running = false -- cegah loop ganda
+
+--=== Notification ===--
+local function notify(msg)
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = "⚡ Auto Summit by Ganesha Exploit",
+            Text = msg,
+            Duration = 2
+        })
+    end)
+end
+
+--=== Teleport Function ===--
+local function startTeleport()
+    if running then return end
+    running = true
+
+    task.spawn(function()
+        while task.wait() do
+            if not teleportEnabled then
+                running = false
+                break
+            end
+
+            local char = player.Character
+            if char and char:FindFirstChild("HumanoidRootPart") then
+                local hrp = char.HumanoidRootPart
+                for i, cf in ipairs(points) do
+                    if not teleportEnabled then break end
+                    if not char or not char:FindFirstChild("HumanoidRootPart") then break end
+                    hrp.CFrame = cf
+                    task.wait(delayTime)
+
+                    if i == #points then
+                        notify("✅ Semua checkpoint selesai! Reset dalam " .. autoResetDelay .. " detik...")
+                        task.wait(autoResetDelay)
+                        if char and char:FindFirstChild("Humanoid") then
+                            char:BreakJoints()
+                        end
+                    end
+                end
+            end
+        end
+    end)
+end
+
+--=== Toggle Function ===--
+local function toggleTeleport()
+    teleportEnabled = not teleportEnabled
+    if teleportEnabled then
+        notify("🚀 Auto Summit diaktifkan!")
+        startTeleport()
+    else
+        notify("⛔ Auto Summit dimatikan!")
+    end
+end
+
+--=== Respawn Handler ===--
+player.CharacterAdded:Connect(function(char)
+    char:WaitForChild("HumanoidRootPart")
+    if teleportEnabled then
+        task.wait(1)
+        notify("⚡ Teleport auto lanjut setelah respawn!")
+        startTeleport()
+    end
+end)
+
+--=== Info ===--
+notify("ℹ️ Auto Summit siap. Toggle menggunakan toggleTeleport() untuk mulai/stop.")
